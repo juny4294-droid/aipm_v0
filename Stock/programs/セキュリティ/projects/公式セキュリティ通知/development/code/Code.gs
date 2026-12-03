@@ -5,6 +5,7 @@
 
 var USER_AGENT = 'security-advisory-notifier';
 var MAX_RSS_PAGE_FETCHES = 20;
+var FAIL_NOTIFY_AT = 3;
 var NOTION_PAGE_ID = '4131da5a7f3b807c8ad7d57c75bd8d9f';
 var NOTION_VERSION = '2022-06-28';
 
@@ -177,18 +178,15 @@ function resolveWatches() {
     if (watchSignature(next) !== watchSignature(base)) {
       saveStoredWatches(next);
       Logger.log('バージョン一覧の更新を保存しました。');
-      return { watches: next, note: note };
+      return { watches: next, note: note, listUnread: false };
     }
     Logger.log('バージョン一覧は前回と同じです。');
     if (!stored) saveStoredWatches(base);
-    return { watches: base, note: note };
+    return { watches: base, note: note, listUnread: false };
   } catch (error) {
     Logger.log('バージョン一覧を読めませんでした: ' + safeDetail(error));
     if (!stored) saveStoredWatches(WATCHES);
-    return {
-      watches: base,
-      note: 'バージョン一覧を読めなかったので、前回のバージョンで確認しました。'
-    };
+    return { watches: base, note: '', listUnread: true };
   }
 }
 
@@ -392,22 +390,35 @@ function post() {
   var resolved = resolveWatches();
   var result = gather(resolved.watches);
   var config = slackConfig();
+  var listText = prepareListUnread(resolved.listUnread);
   if (result.failed.length) {
+    var streak = loadStreak('fetch_fail_streak') + 1;
     var text = 'セキュリティ告知の取得に失敗しました\n' +
       result.failed.map(function (item) {
         return item.product + ': ' + item.detail;
       }).join('\n') +
-      '\nこの回は新しい告知を確認できていません。';
-    if (resolved.note) text = resolved.note + '\n' + text;
+      '\n' + streak + '回連続で失敗しました。この回は新しい告知を確認できていません。';
     Logger.log(text);
-    if (!config.token || !config.channel) {
+    Logger.log('連続失敗: ' + streak + ' 回');
+    saveStreak('fetch_fail_streak', streak);
+    if (streak < FAIL_NOTIFY_AT) {
+      Logger.log('失敗通知は出していません。');
+    } else if (!config.token || !config.channel) {
       Logger.log('Slack には出していません。');
-      return;
+    } else {
+      postSlack(config.token, config.channel, text);
+      saveStreak('fetch_fail_streak', 0);
+      Logger.log('取得失敗を Slack に出しました。連続失敗を戻しました。');
     }
-    postSlack(config.token, config.channel, text);
-    Logger.log('取得失敗を Slack に出しました。');
+    postNote(config, resolved.note);
+    deliverListUnread(config, listText);
     return;
   }
+  if (loadStreak('fetch_fail_streak') > 0) {
+    saveStreak('fetch_fail_streak', 0);
+    Logger.log('取得できたので、連続失敗を戻しました。');
+  }
+  deliverListUnread(config, listText);
   var seen = loadSeen();
   var fresh = [];
   result.found.forEach(function (item) {
@@ -459,6 +470,60 @@ function slackConfig() {
     token: (props.getProperty('SLACK_BOT_TOKEN') || '').trim(),
     channel: (props.getProperty('SLACK_CHANNEL') || '').trim()
   };
+}
+
+function loadStreak(key) {
+  var raw = PropertiesService.getScriptProperties().getProperty(key);
+  var streak = parseInt(raw, 10);
+  if (!streak || streak < 0) return 0;
+  return streak;
+}
+
+function saveStreak(key, streak) {
+  PropertiesService.getScriptProperties().setProperty(key, String(streak));
+}
+
+function prepareListUnread(unread) {
+  if (!unread) {
+    if (loadStreak('watch_list_fail_streak') > 0) {
+      saveStreak('watch_list_fail_streak', 0);
+      Logger.log('バージョン一覧を読めたので、連続失敗を戻しました。');
+    }
+    return '';
+  }
+  var streak = loadStreak('watch_list_fail_streak') + 1;
+  var text = 'バージョン一覧を読めなかったので、前回のバージョンで確認しました。\n' +
+    streak + '回連続で読めませんでした。';
+  Logger.log(text);
+  Logger.log('バージョン一覧の連続失敗: ' + streak + ' 回');
+  saveStreak('watch_list_fail_streak', streak);
+  if (streak < FAIL_NOTIFY_AT) {
+    Logger.log('一覧の失敗通知は出していません。');
+    return '';
+  }
+  return text;
+}
+
+function deliverListUnread(config, text) {
+  if (!text) return;
+  if (!config.token || !config.channel) {
+    Logger.log('Slack には出していません。');
+    return;
+  }
+  postSlack(config.token, config.channel, text);
+  saveStreak('watch_list_fail_streak', 0);
+  Logger.log('一覧の失敗を Slack に出しました。連続失敗を戻しました。');
+}
+
+function postNote(config, note) {
+  if (!note) return;
+  Logger.log(note);
+  if (!config.token || !config.channel) {
+    Logger.log('Slack には出していません。');
+    return;
+  }
+  postSlack(config.token, config.channel, note);
+  Logger.log('注意を Slack に出しました。');
 }
 
 function safeDetail(error) {
