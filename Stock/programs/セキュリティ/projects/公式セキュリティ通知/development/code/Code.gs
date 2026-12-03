@@ -706,7 +706,31 @@ function versionInSpecifier(version, rawRange) {
   return false;
 }
 
+function nginxSameBranchFixed(version, fixed) {
+  var current = versionParts(version);
+  var threshold = versionParts(fixed);
+  if (current.length < 2 || threshold.length < 2) return false;
+  if (current[0] !== threshold[0] || current[1] !== threshold[1]) return false;
+  return compareVersions(version, fixed) >= 0;
+}
+
+function nginxNotVulnerable(text, version) {
+  var lines = String(text).split('\n');
+  for (var i = 0; i < lines.length; i++) {
+    var match = lines[i].match(/^\s*not\s+vulnerable:\s*(.+)/i);
+    if (!match) continue;
+    var parts = match[1].split(',');
+    for (var j = 0; j < parts.length; j++) {
+      var plus = parts[j].trim().replace(/\.$/, '').match(/^(\d+(?:\.\d+)*)\+$/);
+      if (plus && nginxSameBranchFixed(version, plus[1])) return true;
+    }
+  }
+  return false;
+}
+
 function nginxAffects(text, version) {
+  // 1.30.7+ は 1.30 系だけを外す。1.31.8 より小さい、では判定しない。
+  if (nginxNotVulnerable(text, version)) return false;
   var blob = '';
   String(text).split('\n').forEach(function (line) {
     if (/^\s*not\s+vulnerable/i.test(line)) return;

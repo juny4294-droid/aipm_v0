@@ -2,8 +2,9 @@
 
 **作成者:** 山田潤  
 **作成日:** 2026-11-16  
+**更新日:** 2026-11-19  
 **ステータス:** 実装済み  
-**バージョン:** 1.0
+**バージョン:** 1.1
 
 ## 目次
 
@@ -31,7 +32,11 @@ https://app.notion.com/p/4131da5a7f3b807c8ad7d57c75bd8d9f
 
 ページ ID は `4131da5a-7f3b-807c-8ad7-d57c75bd8d9f`。列は「対象」「リポジトリ」「バージョン」「サポート期限」「監視」。監視の値は「あり」または「なし」。更新の基準は [バージョン一覧の更新手順](バージョン一覧の更新手順.md)。
 
-2026-11-16 時点で動いているのは上段（言語、アプリサーバ、DB、Redash 上の一部ミドルウェア）だけである。実行場所は Google Apps Script。プロジェクト名は `security-advisory-notifier`。1時間おきに関数 `post` を実行する。投稿先は山田潤の DM（ユーザー ID `U0AJ8PR3AN8`）。
+2026-11-19 時点で「監視」が「あり」なのは、言語・ランタイム、アプリサーバ、DB のうち Redash 以外の行である。対象は Node.js、Ruby、Python、Bun、Ruby on Rails、Next.js、PostgreSQL。OS の表と Redash の表はすべて「なし」。Redash の表には本体に加え、その VM 上の Python、nginx、PostgreSQL、Redis、OS が含まれる。
+
+Redash の版は、2026-11-12 に `redash-slackapp` の稼働中コンテナから取ったままである。2026-11-19 に、https://data-mgmt.medup.jp のオリジンがこの VM（`35.189.128.9`）であることを確認した。版の書き換えはしていない。
+
+実行場所は Google Apps Script。プロジェクト名は `security-advisory-notifier`。1時間おきに関数 `post` を実行する。投稿先は山田潤の DM（ユーザー ID `U0AJ8PR3AN8`）。
 
 作業記録は `documents/4_executing/20261116_手順1_slackアプリ.md` と `documents/4_executing/20261116_手順2_定期実行.md`。コードは `development/code/Code.gs`。
 
@@ -49,12 +54,26 @@ https://app.notion.com/p/4131da5a7f3b807c8ad7d57c75bd8d9f
 
 - npm ライブラリの監視。Dependabot に任せる。
 - OS の監視。Debian、Ubuntu、Alpine、Linux カーネルはバージョン一覧で「なし」。
-- Redash 本体の監視。公式のセキュリティ告知がないため「なし」。
+- Redash の表の監視。本体に公式のセキュリティ告知がない。VM 上の Python、nginx、PostgreSQL、Redis、OS も「なし」。
 - バージョン一覧に無いバージョンを、リポジトリから自動で拾うこと。
 - Gmail、Blogtrottr、Feedrabbit、キーワード転送。
 - 新しい GCP プロジェクトやサーバー。
 
 ## 3. 設計概要
+
+バージョン一覧がマスタ。GAS が1時間おきに「あり」の行だけを読み、公式サイトを見て、未読の該当だけを Slack に出す。新しい該当がなければ、Slack には何も出さない。
+
+```mermaid
+flowchart TD
+  notion["Notion バージョン一覧<br/>マスタ"]
+  gas["GAS の post<br/>1時間おき"]
+  sites["公式サイト<br/>Node.js / Ruby / Rails / Python / PostgreSQL<br/>Next.js / Redis / Bun / nginx"]
+  slack["Slack DM"]
+
+  notion -->|"監視が「あり」の行"| gas
+  gas -->|"そのバージョンに当たる告知を探す"| sites
+  sites -->|"未読の該当だけ"| slack
+```
 
 毎時、`post` が次の順で動く。
 
@@ -192,13 +211,14 @@ GAS の時間トリガーなら、追加のサーバーなしで1時間おきに
 - 2026-11-16 に既読へ入れたのは 76 件。内訳は Node.js 20、Ruby 3、Ruby on Rails 12、Python 3、PostgreSQL 1、Next.js 6、Redis 1、Bun 1、nginx 29。
 - Ruby の通常リリースでも本文に security があると該当することがある。
 - Python の `3.14` は `3.14.0` として比較する。`3.14.10` だけが対象の告知も、範囲に入れば当たる。
-- nginx 1.9.10 は広い脆弱性範囲に入る。既読済みのため、同じ CVE は再通知しない。
+- nginx 1.9.10 は Redash の表にあり、監視は「なし」。広い脆弱性範囲に入るが、今は見ていない。「あり」に戻しても、2026-11-16 に既読にした同じ CVE は再通知しない。
+- Bun 1.1.38 は「あり」のまま。バージョン一覧のサポート期限には、本番では動いておらず Cloud Run ジョブ mhlw-scraper は削除済み、と書いてある。「あり」の行は、本番で動いているかにかかわらず告知を探す。
 
 ## 7. 実装とテスト計画
 
 ### 実装計画
 
-2026-11-16 に上段の監視まで完了した。OS の高重要度通知は、上段が落ち着いてから別途検討する。
+2026-11-16 に言語・アプリサーバ・DB の監視まで完了した。2026-11-19 に Redash の表をすべて「なし」にした。次の `post` が `watch_list` から、Redash の Python、nginx、PostgreSQL、Redis を外す。コードの貼り替えは不要。OS の高重要度通知は、別途検討する。
 
 ### テスト方針
 

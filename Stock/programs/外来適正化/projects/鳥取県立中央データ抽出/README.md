@@ -26,7 +26,9 @@ TBD（リスト出し・最終確認後）
 tenant 274。親集合は `outpatient_ef` を直近1年で期間絞り（`patient_summary_by_department` は使わない）
 
 ## 月次手順
+3科の受領データ: `documents/4_executing/3診療科_必要なデータ.md`
+
 脳神経外科: `documents/4_executing/脳神経外科_月次抽出手順.md`
 
-実行の元ネタ（脳神経外科、N4追加後）: `documents/4_executing/queries/脳神経外科_N4追加後/`
-修正前（2026-10-27実行）: `documents/4_executing/queries/脳神経外科_N4追加前/`
+実行の元ネタ（脳神経外科、対象拡大）: `documents/4_executing/queries/脳神経外科_対象拡大/`
+一つ前（N4追加後）: `documents/4_executing/queries/脳神経外科_N4追加後/`

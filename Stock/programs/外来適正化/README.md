@@ -12,7 +12,7 @@
 - 来月の外来予約CSV（両科）
 - 来月の手術予約CSV（泌尿器科のみ）
 
-手順: `projects/環境構築/documents/4_executing/20260925_次回抽出手順.md`
+手順: `projects/環境構築/documents/4_executing/済生会熊本_月次抽出手順.md`
 
 ## 新東京（tenant 135）
 

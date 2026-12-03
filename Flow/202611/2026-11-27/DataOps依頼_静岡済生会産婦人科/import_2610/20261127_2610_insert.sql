@@ -1,0 +1,56 @@
+-- 静岡済生会（tenant 136）産婦人科 2026年10月分
+-- 対象: 産婦人科様式1なし_2610.txt
+-- 9月分は再提出待ちのため投入しない
+-- 1. hospital_admission_importing_logs 1件
+-- 2. hospital_admissions 27件
+-- 空欄は NULL。紐付け API はこの SQL に含めない。
+
+BEGIN;
+
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM hospital_admission_importing_logs
+    WHERE tenant_id = 136
+      AND ff1_file_name = '産婦人科様式1なし_2610.txt'
+  ) THEN
+    RAISE EXCEPTION 'already imported: 産婦人科様式1なし_2610.txt';
+  END IF;
+END $$;
+
+INSERT INTO hospital_admission_importing_logs (id, medup_foro_admin_id, tenant_id, status_id, ff1_file_name, d_file_name, imported_at, failed_reason, created_at, updated_at)
+VALUES
+('b5207db3-0f49-4844-899b-aac24603445c', '4f312f6d-9be8-4e27-85d9-573436c49db8', 136, 1, '産婦人科様式1なし_2610.txt', NULL, '2026-11-27 15:19:48.966548', NULL, '2026-11-27 15:19:48.971633', '2026-11-27 15:19:48.971708');
+
+INSERT INTO hospital_admissions (id, tenant_id, medical_institution_id, patient_number, admission_started_on, admission_ended_on, dpc_specialty_code, dpc_code, icu10_main_disease, icd10_main_disease_name, icd10_most_resource_used_disease, icd10_most_resource_used_disease_name, icd10_admission_trigger_disease, icd10_admission_trigger_disease_name, kcode_operation_1, kcode_operation_1_name, kcode_operation_1_date, operation_1_anesthesia_type, admission_route_code, scheduled_or_emergency_code, ambulance_transport_code, before_home_medical_care_code, after_home_medical_care_code, discharge_to_code, discharge_outcome_code, purpose_of_admission_code, hospital_admission_importing_log_id, created_at, updated_at)
+VALUES
+('368e12cd-7774-4478-a507-2569ea4ec567', 136, 48518, '6606474', '2026-09-28', '2026-10-01', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.967252', '2026-11-27 15:19:48.967335'),
+('1b71413a-e552-4479-a4e9-c3ed4a7b2850', 136, 48518, '3155552', '2026-09-28', '2026-10-02', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.967420', '2026-11-27 15:19:48.967495'),
+('f81c8dca-7550-4e86-892b-228d36910ee6', 136, 48518, '2220814', '2026-09-29', '2026-10-04', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.967576', '2026-11-27 15:19:48.967650'),
+('cd9b1dcc-3fba-4063-a7e6-cb1d86034deb', 136, 48518, '6517749', '2026-09-30', '2026-10-04', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.967729', '2026-11-27 15:19:48.967804'),
+('2f096f07-3c18-4406-885a-bb244e450168', 136, 48518, '6460895', '2026-09-30', '2026-10-05', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.967887', '2026-11-27 15:19:48.967962'),
+('87374044-3ea9-4e6e-a29b-93ba45286365', 136, 48518, '6250246', '2026-10-02', '2026-10-06', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.968039', '2026-11-27 15:19:48.968114'),
+('a450521c-22ea-4a74-9c61-26c0b83460d7', 136, 48518, '6575455', '2026-10-03', '2026-10-08', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.968192', '2026-11-27 15:19:48.968265'),
+('a82584ad-1bea-484f-9c3f-0984b3698a9f', 136, 48518, '6524486', '2026-10-04', '2026-10-08', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.968342', '2026-11-27 15:19:48.968415'),
+('d1387055-da3f-4395-a64e-33b57fae9b13', 136, 48518, '2381559', '2026-10-05', '2026-10-10', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.968492', '2026-11-27 15:19:48.968565'),
+('e69cbbc8-7b19-4348-ada8-e16f1ae4db18', 136, 48518, '5093449', '2026-10-08', '2026-10-12', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.968644', '2026-11-27 15:19:48.968719'),
+('b5c3b8c7-1a66-49bb-b835-afc86e520c7a', 136, 48518, '6576532', '2026-10-08', '2026-10-14', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.968795', '2026-11-27 15:19:48.968869'),
+('aa13f736-7beb-49cb-b1a4-bde464a602f2', 136, 48518, '6576680', '2026-10-09', '2026-10-13', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.968945', '2026-11-27 15:19:48.969020'),
+('e8fe6d31-56ba-4ab6-8abd-cd3387ee31e0', 136, 48518, '3080331', '2026-10-10', '2026-10-15', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.969099', '2026-11-27 15:19:48.969173'),
+('c7f87dac-19af-4612-9881-e20610413666', 136, 48518, '3136663', '2026-10-11', '2026-10-16', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.969248', '2026-11-27 15:19:48.969319'),
+('72660d02-7308-43b6-87d7-10c88e782729', 136, 48518, '5503701', '2026-10-14', '2026-10-18', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.969397', '2026-11-27 15:19:48.969469'),
+('90c88d11-14a6-4834-89a0-d73dde481bd8', 136, 48518, '5565359', '2026-10-15', '2026-10-19', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.969543', '2026-11-27 15:19:48.969615'),
+('eb563ff5-6729-4401-a93a-8e4acc39fe5e', 136, 48518, '6328857', '2026-10-15', '2026-10-20', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.969691', '2026-11-27 15:19:48.969763'),
+('2625bae8-0659-4100-a1e0-e1c6db21f916', 136, 48518, '6559743', '2026-10-18', '2026-10-23', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.969839', '2026-11-27 15:19:48.969911'),
+('2ebc6a23-d31a-4701-9ca5-73ce4db78d93', 136, 48518, '2887860', '2026-10-20', '2026-10-24', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.969986', '2026-11-27 15:19:48.970057'),
+('be093840-9bb6-4cb8-b66d-fa4d7c723be4', 136, 48518, '6054005', '2026-10-20', '2026-10-24', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.970139', '2026-11-27 15:19:48.970217'),
+('a9738a7c-8814-4e89-9694-a072b6baf73d', 136, 48518, '6221629', '2026-10-20', '2026-10-25', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.970293', '2026-11-27 15:19:48.970366'),
+('deaebac3-2a3f-4fcd-ad55-02a9dd9a5378', 136, 48518, '6608264', '2026-10-23', '2026-10-29', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.970442', '2026-11-27 15:19:48.970515'),
+('639e08b1-d733-4b6c-a175-56c205ec06dc', 136, 48518, '5460743', '2026-10-24', '2026-10-28', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.970591', '2026-11-27 15:19:48.970670'),
+('6dd0718b-342c-4661-ba87-f734c60064bc', 136, 48518, '6614019', '2026-10-25', '2026-10-30', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.970748', '2026-11-27 15:19:48.970822'),
+('a9375b3d-3e24-4109-b7fa-03660ac27e44', 136, 48518, '3851516', '2026-10-25', '2026-10-31', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.970903', '2026-11-27 15:19:48.970977'),
+('42fd7be8-6afb-4483-bacc-0b6517d382f1', 136, 48518, '6239099', '2026-10-26', '2026-10-31', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.971054', '2026-11-27 15:19:48.971128'),
+('873599cc-e237-4c5c-8e7c-e0a6c233f98c', 136, 48518, '6609503', '2026-10-27', '2026-10-31', '220', NULL, 'O809', '自然分娩', 'O809', '自然分娩', 'O809', '自然分娩', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'b5207db3-0f49-4844-899b-aac24603445c', '2026-11-27 15:19:48.971205', '2026-11-27 15:19:48.971279');
+
+COMMIT;

@@ -20,3 +20,6 @@ TBD
 
 ## バージョン一覧
 [更新手順](documents/3_planning/バージョン一覧の更新手順.md)
+
+## 通知先
+[変更手順](documents/3_planning/通知先変更手順.md)
